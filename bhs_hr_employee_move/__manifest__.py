@@ -2,7 +2,7 @@
 
 {
     'name': 'Employee Transfer Management',
-    'version': '1.0',
+    'version': '20.0.1.0.0',
     'category': 'Generic Modules/Human Resources',
     'summary': """
         Internal Employees Transfer Record
@@ -14,9 +14,9 @@
     'maintainer': 'Bac Ha Software',
     'depends': ['hr', 'hr_recruitment', 'hr_holidays', 'hr_maintenance'],
     'data': [
-        'security/ir.model.access.csv',
         'views/department_move_view.xml',
-        'views/transfer_intern_view.xml'
+        'views/transfer_intern_view.xml',
+        'security/ir.access.csv',
 
     ],
     'images': ['static/description/banner.png'],

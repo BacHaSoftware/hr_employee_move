@@ -42,7 +42,7 @@ class HrEmployeeInherit(models.Model):
                 if record.job_id.id != vals.get('job_id'):
                     new_job = self.env['hr.job'].browse(vals.get('job_id'))
                     if record.job_id.job_type == 'intern' and new_job.job_type != 'intern':
-                        vals['employee_type'] = 'employee'
+                        vals['employee_type_id'] = self.env.ref('hr.contract_type_employee').id
                         intern_up_vals = {'intern_id': record.id,
                                           'date_upgrade': date.today(),
                                           'department': vals.get('department_id') if vals.get('department_id') else record.department_id.id}
@@ -58,7 +58,7 @@ class HrEmployeeInherit(models.Model):
     @api.onchange('job_id')
     def onchange_job_id(self):
         if self.job_id and self.job_id.job_type == 'intern':
-            self.employee_type = "trainee"
+            self.employee_type_id = self.env.ref('hr.contract_type_intern')
 
     @api.onchange('department_id')
     def _onchange_department(self):
@@ -79,12 +79,23 @@ class HrDepartment(models.Model):
 
     employee_at_date = fields.Integer('Number of employees at date', compute="_compute_total_emp_at_date")
 
+    def _counted_employee_types(self):
+        employee_type = self.env.ref('hr.contract_type_employee')
+        freelancer_types = self.env['hr.employee.type'].sudo().with_context(
+            lang='en_US', active_test=False,
+        ).search([('name', '=', 'Freelancer')])
+        return employee_type | freelancer_types
+
     def _compute_total_emp_at_date(self):
         filter_date = self.env.context.get('filter_date')
+        counted_types = self._counted_employee_types()
         for record in self:
             # Nếu có context lọc ngày thì tính toán theo ngày, không có thì lấy tổng số nhân viên hiện tại
-            total_employee = self.env['hr.employee'].search_count(
-                [('employee_type', 'in', ['employee', 'freelance']), ('department_id', '=', record.id)])
+            employees = self.env['hr.employee'].search([('department_id', '=', record.id)])
+            total_employee = len(employees.sudo().filtered(
+                lambda employee: not employee.employee_type_id
+                or employee.employee_type_id in counted_types
+            ))
             # filter_date = '2022-06-02 00:00:00'
             if filter_date:
                 total_applicant = self.env['hr.applicant'].search_count(
@@ -95,7 +106,7 @@ class HrDepartment(models.Model):
                      ('department', '=', record.id)])
                 total_resignation = self.env['hr.resignation'].search_count(
                     [('approved_revealing_date', '>=', filter_date), ('approved_revealing_date', '<=', date.today()),
-                     ('department_id', '=', record.id)])
+                     ('department_id', '=', record.id)]) if 'hr.resignation' in self.env else 0
                 total_move_in = self.env['department.move'].search_count(
                     [('date_transfer', '>=', filter_date), ('date_transfer', '<=', date.today()),
                      ('new_department', '=', record.id)])
