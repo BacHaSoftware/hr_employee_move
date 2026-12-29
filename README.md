@@ -44,17 +44,17 @@
 
 <div align="left">
   <a href="https://github.com/BacHaSoftware/hr_employee_move">
-    <img src="/bhs_hr_employee_move/static/description/imgs/screen/dept_trans.png" alt="Setting">
+    <img src="/bhs_hr_employee_move/static/description/imgs/screen/crop_2.png" alt="Setting">
   </a>
-<div align="center">Employee Transfer Management</div>
+<div align="center">Department transfer history</div>
 </div>
 
 
 <div align="left">
   <a href="https://github.com/BacHaSoftware/hr_employee_move">
-    <img src="/bhs_hr_employee_move/static/description/imgs/screen/upgrade.png" alt="Setting">
+    <img src="/bhs_hr_employee_move/static/description/imgs/screen/crop_3.png" alt="Setting">
   </a>
-    <div align="center">Employee Upgrade</div>
+    <div align="center">Intern to employee history</div>
 </div>
 
 #### Key Features:
